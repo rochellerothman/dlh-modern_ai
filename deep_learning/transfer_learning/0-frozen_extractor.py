@@ -16,4 +16,6 @@ def build_feature_extractor():
     inputs = keras.Input(shape=(224, 224, 3))
     feature_maps = backbone(inputs, training=False)
     features = keras.layers.GlobalAveragePooling2D()(feature_maps)
-    return keras.Model(inputs=inputs, outputs=features)
+    extractor = keras.Model(inputs=inputs, outputs=features)
+    extractor.layers[0].trainable = False
+    return extractor
