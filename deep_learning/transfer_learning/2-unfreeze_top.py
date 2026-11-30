@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
 """Select the final backbone layers for transfer learning fine-tuning."""
 
-from tensorflow import keras
-
 
 def unfreeze_top_layers(model, n_layers):
     """Make only the last n_layers of the backbone trainable in place."""
     backbone = next(
-        (layer for layer in model.layers if isinstance(layer, keras.Model)),
+        (layer for layer in model.layers if hasattr(layer, "layers")),
         model,
     )
     count = min(max(n_layers, 0), len(backbone.layers))
