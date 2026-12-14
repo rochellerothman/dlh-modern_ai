@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Train an Ultralytics YOLO detector with configurable augmentation."""
 
-import albumentations as A
 from ultralytics import YOLO
+import albumentations as A
 
 
 DISABLED_NATIVE_AUG = {
