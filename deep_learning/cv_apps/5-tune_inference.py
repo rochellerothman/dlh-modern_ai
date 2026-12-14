@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Tune YOLO confidence and NMS IoU thresholds on a validation set."""
 
-from itertools import product
-from os import PathLike
-
 from ultralytics import YOLO
 
 
@@ -15,38 +12,39 @@ def inference_tuning(
     imgsz=640,
 ):
     """Return the best thresholds, their metrics, and every trial result."""
-    if len(conf_list) == 0 or len(iou_list) == 0:
-        raise ValueError("Both threshold lists must contain at least one value.")
+    if not conf_list or not iou_list:
+        raise ValueError("Both threshold lists must be nonempty.")
 
-    if isinstance(model, (str, PathLike)):
-        model = YOLO(str(model))
+    if isinstance(model, str):
+        model = YOLO(model)
 
     all_results = []
-    for conf, iou in product(conf_list, iou_list):
-        metrics = model.val(
-            data=data_yaml,
-            split="val",
-            conf=conf,
-            iou=iou,
-            imgsz=imgsz,
-            plots=False,
-            verbose=False,
-        )
+    for conf in conf_list:
+        for iou in iou_list:
+            metrics = model.val(
+                data=data_yaml,
+                split="val",
+                conf=conf,
+                iou=iou,
+                imgsz=imgsz,
+                plots=False,
+                verbose=False,
+            )
 
-        precision = float(metrics.box.mp)
-        recall = float(metrics.box.mr)
-        total = precision + recall
-        f1 = 2.0 * precision * recall / total if total else 0.0
+            precision = float(metrics.box.mp)
+            recall = float(metrics.box.mr)
+            total = precision + recall
+            f1 = 2.0 * precision * recall / total if total else 0.0
 
-        all_results.append({
-            "conf": float(conf),
-            "iou": float(iou),
-            "map50": float(metrics.box.map50),
-            "map50_95": float(metrics.box.map),
-            "precision": precision,
-            "recall": recall,
-            "f1": f1,
-        })
+            all_results.append({
+                "conf": float(conf),
+                "iou": float(iou),
+                "map50": float(metrics.box.map50),
+                "map50_95": float(metrics.box.map),
+                "precision": precision,
+                "recall": recall,
+                "f1": f1,
+            })
 
     best = max(
         all_results,
